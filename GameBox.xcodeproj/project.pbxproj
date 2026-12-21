@@ -1,0 +1,460 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		14CFF1ACAF3FFABBB081AFC4 /* GameLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF486B7CB25E1EBCD804C7BD /* GameLibrary.swift */; };
+		3D29AE3B956823D267F96C87 /* GameBoxApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 802D4F685FFC91A87BF6D93E /* GameBoxApp.swift */; };
+		56FB2FA1A151CD1FC9A22D12 /* DenyProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C37D14A11460AFAEBC01E9 /* DenyProxy.swift */; };
+		81CB04E2C7974CCD11FFD18B /* SecurityPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF1FFBC7D3DA3BCC0E0069E /* SecurityPolicyTests.swift */; };
+		9829CA40FC772F79DF03AD64 /* SecurityPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C2ED2ED51A360138053DF89 /* SecurityPolicy.swift */; };
+		A7E54595E02E9AAE79C6CFAC /* RuntimeIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 653109C16D9C3F4C32ABED81 /* RuntimeIntegrationTests.swift */; };
+		AD30AB45F7295FE691386DC8 /* LocalSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FCB59FDC6B40D6D712B87C8 /* LocalSchemeHandler.swift */; };
+		CB33F2E38AC6B67A836ABC74 /* GameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 515E57E2826C38663ED5E8EA /* GameSession.swift */; };
+		CE61256522213C00409DC0C3 /* Demo in Resources */ = {isa = PBXBuildFile; fileRef = C921F1C970219A86B5B8430E /* Demo */; };
+		D04F26AED81BB805664B94B9 /* LocalHTML-Diagnostic.html in Resources */ = {isa = PBXBuildFile; fileRef = 59CD9A41ACCFD64E7F72CA05 /* LocalHTML-Diagnostic.html */; };
+		E79F38D8B8ED1776BE7871C5 /* StorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1744C53989DFD4609A4B0B5 /* StorageTests.swift */; };
+		F100040107197546DC5BD7BC /* GameBox-Security-Diagnostic.html in Resources */ = {isa = PBXBuildFile; fileRef = 3A908830DB960EE96D22D78C /* GameBox-Security-Diagnostic.html */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		04FB0B4E64961E2B79BD0BB1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0278E66C73F8D4DBA6679345 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8AEFFEC0559D52B78B684C38;
+			remoteInfo = GameBox;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		39B407A6D3C1AC85F20CA6D3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		3A908830DB960EE96D22D78C /* GameBox-Security-Diagnostic.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "GameBox-Security-Diagnostic.html"; sourceTree = "<group>"; };
+		4FCB59FDC6B40D6D712B87C8 /* LocalSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSchemeHandler.swift; sourceTree = "<group>"; };
+		515E57E2826C38663ED5E8EA /* GameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSession.swift; sourceTree = "<group>"; };
+		59CD9A41ACCFD64E7F72CA05 /* LocalHTML-Diagnostic.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "LocalHTML-Diagnostic.html"; sourceTree = "<group>"; };
+		653109C16D9C3F4C32ABED81 /* RuntimeIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeIntegrationTests.swift; sourceTree = "<group>"; };
+		802D4F685FFC91A87BF6D93E /* GameBoxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBoxApp.swift; sourceTree = "<group>"; };
+		9C2ED2ED51A360138053DF89 /* SecurityPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityPolicy.swift; sourceTree = "<group>"; };
+		BFF1FFBC7D3DA3BCC0E0069E /* SecurityPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityPolicyTests.swift; sourceTree = "<group>"; };
+		C921F1C970219A86B5B8430E /* Demo */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Demo; sourceTree = "<group>"; };
+		CF486B7CB25E1EBCD804C7BD /* GameLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameLibrary.swift; sourceTree = "<group>"; };
+		D1744C53989DFD4609A4B0B5 /* StorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageTests.swift; sourceTree = "<group>"; };
+		E2B002B7B7A4D62E2D5C206D /* GameBox.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GameBox.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F36B676B81573B8D0BAC4A16 /* GameBoxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GameBoxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F6C37D14A11460AFAEBC01E9 /* DenyProxy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DenyProxy.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2933759C6E1D319359386519 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A769B4171A18560D887DAB69 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		18E6FEACAB181AE3E5B1B55A /* GameBoxTests */ = {
+			isa = PBXGroup;
+			children = (
+				653109C16D9C3F4C32ABED81 /* RuntimeIntegrationTests.swift */,
+				BFF1FFBC7D3DA3BCC0E0069E /* SecurityPolicyTests.swift */,
+				D1744C53989DFD4609A4B0B5 /* StorageTests.swift */,
+			);
+			path = GameBoxTests;
+			sourceTree = "<group>";
+		};
+		630C30B28E5A8B0C23A95788 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E2B002B7B7A4D62E2D5C206D /* GameBox.app */,
+				F36B676B81573B8D0BAC4A16 /* GameBoxTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		75CADA378B08BB32005B4154 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C921F1C970219A86B5B8430E /* Demo */,
+				59CD9A41ACCFD64E7F72CA05 /* LocalHTML-Diagnostic.html */,
+				3A908830DB960EE96D22D78C /* GameBox-Security-Diagnostic.html */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		ABBD0575971FB2F827C82A81 /* GameBox */ = {
+			isa = PBXGroup;
+			children = (
+				F6C37D14A11460AFAEBC01E9 /* DenyProxy.swift */,
+				802D4F685FFC91A87BF6D93E /* GameBoxApp.swift */,
+				CF486B7CB25E1EBCD804C7BD /* GameLibrary.swift */,
+				515E57E2826C38663ED5E8EA /* GameSession.swift */,
+				4FCB59FDC6B40D6D712B87C8 /* LocalSchemeHandler.swift */,
+				9C2ED2ED51A360138053DF89 /* SecurityPolicy.swift */,
+				39B407A6D3C1AC85F20CA6D3 /* Info.plist */,
+				75CADA378B08BB32005B4154 /* Resources */,
+			);
+			path = GameBox;
+			sourceTree = "<group>";
+		};
+		EEFD17A1AE86F6D084A577CA = {
+			isa = PBXGroup;
+			children = (
+				ABBD0575971FB2F827C82A81 /* GameBox */,
+				18E6FEACAB181AE3E5B1B55A /* GameBoxTests */,
+				630C30B28E5A8B0C23A95788 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		59DF1AB8D702FA0EB73DB7CF /* GameBoxTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 16CA524618B6EEB1275C520F /* Build configuration list for PBXNativeTarget "GameBoxTests" */;
+			buildPhases = (
+				5462432DE2C755C410E90AF7 /* Sources */,
+				A769B4171A18560D887DAB69 /* Frameworks */,
+				B5E19AA22BB107E94D86A73A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FD941F3182D594F1793031EE /* PBXTargetDependency */,
+			);
+			name = GameBoxTests;
+			productName = GameBoxTests;
+			productReference = F36B676B81573B8D0BAC4A16 /* GameBoxTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		8AEFFEC0559D52B78B684C38 /* GameBox */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6CCB5D1AAECCF895B65113A5 /* Build configuration list for PBXNativeTarget "GameBox" */;
+			buildPhases = (
+				7B91B252CF66AF77020CA552 /* Sources */,
+				2933759C6E1D319359386519 /* Frameworks */,
+				4FBBF37D76BB58680BAE80AE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GameBox;
+			productName = GameBox;
+			productReference = E2B002B7B7A4D62E2D5C206D /* GameBox.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0278E66C73F8D4DBA6679345 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					59DF1AB8D702FA0EB73DB7CF = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 8AEFFEC0559D52B78B684C38;
+					};
+					8AEFFEC0559D52B78B684C38 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 61D305D7BC1E21B05F86B148 /* Build configuration list for PBXProject "GameBox" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = EEFD17A1AE86F6D084A577CA;
+			productRefGroup = 630C30B28E5A8B0C23A95788 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8AEFFEC0559D52B78B684C38 /* GameBox */,
+				59DF1AB8D702FA0EB73DB7CF /* GameBoxTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4FBBF37D76BB58680BAE80AE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE61256522213C00409DC0C3 /* Demo in Resources */,
+				D04F26AED81BB805664B94B9 /* LocalHTML-Diagnostic.html in Resources */,
+				F100040107197546DC5BD7BC /* GameBox-Security-Diagnostic.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B5E19AA22BB107E94D86A73A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5462432DE2C755C410E90AF7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7E54595E02E9AAE79C6CFAC /* RuntimeIntegrationTests.swift in Sources */,
+				81CB04E2C7974CCD11FFD18B /* SecurityPolicyTests.swift in Sources */,
+				E79F38D8B8ED1776BE7871C5 /* StorageTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B91B252CF66AF77020CA552 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				56FB2FA1A151CD1FC9A22D12 /* DenyProxy.swift in Sources */,
+				3D29AE3B956823D267F96C87 /* GameBoxApp.swift in Sources */,
+				14CFF1ACAF3FFABBB081AFC4 /* GameLibrary.swift in Sources */,
+				CB33F2E38AC6B67A836ABC74 /* GameSession.swift in Sources */,
+				AD30AB45F7295FE691386DC8 /* LocalSchemeHandler.swift in Sources */,
+				9829CA40FC772F79DF03AD64 /* SecurityPolicy.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FD941F3182D594F1793031EE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8AEFFEC0559D52B78B684C38 /* GameBox */;
+			targetProxy = 04FB0B4E64961E2B79BD0BB1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		96201CB2BEC3A429BF0673EF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = PHMZ49F558;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GameBox/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.buchalter.gamebox;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		A6FD406BC8B4CA783E6F044A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.gamebox.prototype.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GameBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GameBox";
+			};
+			name = Release;
+		};
+		B34AE450AC5881636C8A82EC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = PHMZ49F558;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GameBox/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.buchalter.gamebox;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		BCCEE5B96D6B30EFF65ECAC0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.gamebox.prototype.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GameBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GameBox";
+			};
+			name = Debug;
+		};
+		CA3F22107A86788E61A0E0E4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FAC56B1EBD786441CD518962 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		16CA524618B6EEB1275C520F /* Build configuration list for PBXNativeTarget "GameBoxTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BCCEE5B96D6B30EFF65ECAC0 /* Debug */,
+				A6FD406BC8B4CA783E6F044A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		61D305D7BC1E21B05F86B148 /* Build configuration list for PBXProject "GameBox" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA3F22107A86788E61A0E0E4 /* Debug */,
+				FAC56B1EBD786441CD518962 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6CCB5D1AAECCF895B65113A5 /* Build configuration list for PBXNativeTarget "GameBox" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				96201CB2BEC3A429BF0673EF /* Debug */,
+				B34AE450AC5881636C8A82EC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0278E66C73F8D4DBA6679345 /* Project object */;
+}

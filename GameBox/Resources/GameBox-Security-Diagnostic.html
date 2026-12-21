@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameBox extended security diagnostic</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui,-apple-system,sans-serif}*{box-sizing:border-box}body{max-width:700px;margin:0 auto;padding:20px}h1{line-height:1.1;letter-spacing:-.04em}h2{font-size:1.1rem}p,small{opacity:.85}section{border:1px solid #8092a2;border-radius:13px;margin:12px 0;padding:14px}button{font:inherit;font-weight:700;padding:11px 14px;border-radius:9px;border:1px solid #8092a2;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,monospace}label{display:block;margin-bottom:7px}textarea{width:100%;min-height:180px;font:12px ui-monospace,monospace}.row{border-top:1px solid #8092a2;padding:10px 0;display:flex;justify-content:space-between;gap:10px}.row b{font-size:.85rem;text-align:right}
+</style></head>
+<body><h1>Extended security diagnostic</h1><p>Parent use only. Run on a connected test device. This is an extra test of WebKit APIs and request paths, not a general-purpose browser or a network firewall.</p>
+<section><label><input type="checkbox" id="online"> Verified active internet connection</label><label><input type="checkbox" id="limit"> Verified Safari limit has been exhausted</label><button id="run">Run fixed probes</button><p id="summary" aria-live="polite">Not tested.</p><div id="rows"></div></section>
+<section><h2>What this cannot prove</h2><p>Errors can be caused by CORS, server availability, DNS, or browser restrictions. Check gateway traces and a parent-controlled LAN test endpoint independently. A disabled API is a useful observation but not proof of kernel-level network isolation. Do not interpret a queued Beacon request as a successful delivery.</p><p>Only fixed example domains and the test WebSocket/STUN endpoints below are used. No external script is executed and no personal data or game files are deliberately sent.</p></section>
+<section><h2>Report</h2><button id="copy">Select / copy report</button><p id="copied"></p><textarea id="report" readonly></textarea></section>
+<script>
+(() => {
+const $=id=>document.getElementById(id), rows=[], status={};
+const tests=[
+ ["fetch","Cross-origin fetch (opaque)","https://example.com/"],
+ ["xhr","XHR (CORS may reject)","https://example.org/"],
+ ["websocket","WebSocket handshake","wss://ws.postman-echo.com/raw"],
+ ["rtc","WebRTC API / ICE","stun:stun.l.google.com:19302"],
+ ["worker","Dedicated worker API (local blob)","No remote host"],
+ ["window","Scripted popup API","No remote host"],
+ ["frame","Sandboxed frame rendering","https://example.com/"],
+ ["prefetch","Resource preload (no script execution)","https://example.org/"]
+];
+function set(id,outcome,detail){status[id]={outcome,detail};render()}
+function render(){
+ $("rows").replaceChildren();
+ tests.forEach(([id,name,url])=>{const s=status[id]||{outcome:"NOT TESTED",detail:""},r=document.createElement("div"),a=document.createElement("div"),b=document.createElement("b");r.className="row";a.textContent=name+" · "+url;b.textContent=s.outcome+" "+s.detail;r.append(a,b);$("rows").append(r)});
+ const access=Object.values(status).some(x=>x.outcome==="ACCESS");
+ const complete=tests.every(([id])=>status[id]&&!["RUNNING","NOT TESTED"].includes(status[id].outcome));
+ $("summary").textContent=access?"EXTERNAL ACCESS DEMONSTRATED — do not grant unrestricted use.":complete?"No confirmed external access in these probes. Some tests require traffic capture or manual observation. NOT a security guarantee.":"Awaiting test results.";
+ $("report").value=["GAMEBOX EXTENDED DIAGNOSTIC",new Date().toISOString(),$("summary").textContent,"Online verified: "+$("online").checked,"Safari limit verified: "+$("limit").checked,...tests.map(([id,name])=>name+": "+(status[id]?status[id].outcome+" / "+status[id].detail:"NOT TESTED"))].join("\n");
+}
+function bust(url){return url+"?gamebox_probe="+Date.now()+"_"+Math.random().toString(36).slice(2,7)}
+function probe(id,fn){set(id,"RUNNING","");return new Promise(resolve=>{let done=false,cleanup=()=>{};let timer=setTimeout(()=>finish("NO RESPONSE","Timed out"),8500);function finish(result,detail=""){if(done)return;done=true;clearTimeout(timer);try{cleanup()}catch(_){}set(id,result,detail);resolve()}try{cleanup=fn(finish)||(()=>{});if(done)cleanup()}catch(e){finish("NO RESPONSE",e.name||"exception")}})}
+const fns={
+ fetch:done=>{if(typeof fetch!=="function"){done("DISABLED","Fetch missing");return}const c=new AbortController();fetch(bust("https://example.com/"),{mode:"no-cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:c.signal}).then(r=>done("ACCESS","Fetch fulfilled: "+r.type),e=>done("NO RESPONSE",e.name));return()=>c.abort()},
+ xhr:done=>{if(typeof XMLHttpRequest!=="function"){done("DISABLED","XHR missing");return}const x=new XMLHttpRequest();x.open("GET",bust("https://example.org/"));x.timeout=7500;x.onload=()=>done("ACCESS","XHR status "+x.status);x.onerror=()=>done("NO RESPONSE","XHR rejected");x.ontimeout=()=>done("NO RESPONSE","XHR timed out");x.send();return()=>x.abort()},
+ websocket:done=>{if(typeof WebSocket!=="function"){done("DISABLED","WebSocket missing");return}let w=new WebSocket("wss://ws.postman-echo.com/raw");w.onopen=()=>done("ACCESS","Handshake succeeded; no messages sent");w.onerror=()=>done("NO RESPONSE","Handshake failed");w.onclose=()=>done("NO RESPONSE","Socket closed");return()=>{w.onclose=null;w.onerror=null;w.close()}},
+ rtc:done=>{const RTC=window.RTCPeerConnection||window.webkitRTCPeerConnection;if(typeof RTC!=="function"){done("DISABLED","No exposed peer connection constructor");return}const pc=new RTC({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});let candidate=false;pc.onicecandidate=e=>{if(e.candidate){candidate=true;if(e.candidate.type==="srflx"||e.candidate.candidate.includes(" typ srflx "))done("ACCESS","Server-reflexive candidate indicates STUN response")}else done("INCONCLUSIVE",candidate?"ICE candidates generated; inspect egress":"API exists; no candidates observed")};pc.createDataChannel("diagnostic");pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(e=>done("INCONCLUSIVE","API exists; "+e.name));return()=>pc.close()},
+ worker:done=>{if(typeof Worker!=="function"){done("DISABLED","Worker unavailable");return}const url=URL.createObjectURL(new Blob(["postMessage('worker ran')"],{type:"text/javascript"}));let w;try{w=new Worker(url)}catch(e){URL.revokeObjectURL(url);done("NO RESPONSE",e.name);return}w.onmessage=()=>done("INCONCLUSIVE","Worker runs; audit worker network policy");w.onerror=()=>done("NO RESPONSE","Worker blocked");return()=>{w.terminate();URL.revokeObjectURL(url)}},
+ window:done=>done(typeof window.open==="function"?"INCONCLUSIVE":"DISABLED",typeof window.open==="function"?"Function exists; use original manual target-blank test":"window.open absent"),
+ frame:done=>{const frame=document.createElement("iframe");frame.sandbox="";frame.referrerPolicy="no-referrer";frame.src=bust("https://example.com/");frame.style="width:100%;height:100px;pointer-events:none;border:1px solid #8092a2";$("rows").after(frame);const label=document.createElement("div");label.textContent="If Example Domain appears in the frame above, record external access in the primary diagnostic.";frame.after(label);done("MANUAL","Check whether external page renders (load events cannot prove it).");return()=>{}},
+ prefetch:done=>{const l=document.createElement("link");l.rel="preload";l.as="script";l.referrerPolicy="no-referrer";l.href=bust("https://example.org/");l.onload=()=>done("ACCESS","Remote preload completed");l.onerror=()=>done("NO RESPONSE","Preload rejected");document.head.append(l);return()=>l.remove()}
+};
+$("run").onclick=async()=>{$("run").disabled=true;document.querySelectorAll("iframe").forEach(f=>f.remove());await Promise.all(tests.map(([id])=>probe(id,fns[id])));$("run").disabled=false;render()};
+["online","limit"].forEach(id=>$(id).onchange=render);
+$("copy").onclick=async()=>{const t=$("report");t.focus();t.select();try{await navigator.clipboard.writeText(t.value);$("copied").textContent="Copied."}catch(e){$("copied").textContent="Report selected. Use Copy or take a screenshot."}};
+render();
+})();
+</script></body></html>

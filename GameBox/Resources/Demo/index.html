@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orbit Tap</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header><p class="label">GAMEBOX LOCAL DEMO</p><h1>Orbit Tap</h1><p>Catch the glowing orb. Each hit changes direction.</p></header>
+  <div class="scores"><div><span>SCORE</span><strong id="score">0</strong></div><div><span>BEST</span><strong id="best">0</strong></div></div>
+  <canvas id="arena" width="720" height="420" aria-label="Tap the moving orb"></canvas>
+  <section class="checks">
+    <h2>Runtime checks</h2>
+    <div id="jscheck">External local script: waiting</div>
+    <div id="storagecheck">Storage: waiting</div>
+    <div id="webglcheck">WebGL: waiting</div>
+    <div id="fetchcheck">Local JSON fetch: waiting</div>
+    <button id="sound">Test local audio</button>
+    <small id="audioresult">Audio is played only after you tap.</small>
+  </section>
+  <a href="second.html">Open a second local HTML page</a>
+</main>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>LocalHTML diagnostic</title>
+<style>
+:root {color-scheme:light dark;--bg:#f2f5f7;--panel:#fff;--ink:#172a38;--muted:#536777;--line:#dce5eb;--accent:#176a79;--good:#167047;--bad:#b3323c;--warn:#986013;--soft:#eaf3f5}
+@media(prefers-color-scheme:dark){:root{--bg:#111a22;--panel:#1c2833;--ink:#e9f1f5;--muted:#acbbc6;--line:#344956;--accent:#71c9d9;--good:#7bd6a3;--bad:#ffa0a5;--warn:#ffcb7e;--soft:#233c46}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px 52px}h1{font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.12;margin:0 0 8px;letter-spacing:-.04em}h2{font-size:1.25rem;margin:0 0 12px;letter-spacing:-.025em}h3{font-size:1rem;margin:0 0 6px}p{margin:0 0 12px}.muted,small{color:var(--muted)}small{display:block;line-height:1.4}.kicker{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:800;margin-bottom:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin-top:16px}.summary{border-left:5px solid var(--accent);padding-left:15px}.summary[data-state=bad]{border-left-color:var(--bad)}.summary[data-state=good]{border-left-color:var(--good)}.summary[data-state=warn]{border-left-color:var(--warn)}#verdict{font-weight:800;font-size:1.24rem;margin:3px 0 6px}.checks{display:grid;gap:9px}label.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}input[type=checkbox]{width:19px;height:19px;margin:3px 0 0;accent-color:var(--accent);flex:none}.btn,button{background:var(--accent);color:var(--panel);border:1px solid transparent;padding:12px 14px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;display:inline-block;min-height:46px}button:disabled{opacity:.5;cursor:default}.secondary{color:var(--ink);background:var(--panel);border:1px solid var(--line)}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.buttons>*{flex:1 1 145px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.row>div{min-width:0}.row strong{display:block}.row small{overflow-wrap:anywhere}.status{flex:none;font-size:.78rem;font-weight:800;max-width:42%;text-align:right;color:var(--muted)}.status[data-state=good]{color:var(--good)}.status[data-state=bad]{color:var(--bad)}.status[data-state=warn]{color:var(--warn)}select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;background:var(--bg);color:var(--ink);margin-top:8px}.manual{border-top:1px solid var(--line);padding:14px 0 0;margin-top:12px}.hint{background:var(--soft);padding:12px;border-radius:10px;font-size:.9rem}.canvas-wrap{border-radius:12px;overflow:hidden;background:#0e212c;margin:10px 0;position:relative}canvas{width:100%;height:130px;display:block;touch-action:none}.counter{font-weight:700;font-variant-numeric:tabular-nums}.frame{height:205px;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px;background:var(--bg)}iframe{width:100%;height:100%;border:0;pointer-events:none}textarea{width:100%;min-height:150px;font:12px/1.5 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px}details{margin-top:14px}summary{cursor:pointer;font-weight:700}.foot{margin-top:17px;font-size:.85rem}.hidden{display:none!important}.tag{font-size:.8rem;letter-spacing:.04em;color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker">Parent-supervised diagnostic · v1.0</div><h1>LocalHTML diagnostic</h1><p class="muted">Test local game features and check whether this viewer can reach or display external web content after Safari is restricted.</p></header>
+<noscript><div class="card"><strong>JavaScript did not run.</strong><p>Open this file inside Local HTML Viewer, not the Files preview. Without JavaScript the automated tests cannot run.</p></div></noscript>
+<section class="card summary" id="summary" data-state="warn" aria-live="polite"><div class="tag">Browsing &amp; network verdict</div><div id="verdict">Awaiting tests</div><p id="verdictDetail" class="muted">JavaScript must run before the diagnostic can evaluate results.</p><small id="runTime"></small></section>
+<section class="card">
+<h2>1. Establish the test conditions</h2>
+<p>Run this on Cruz's phone, inside LocalHTML, with Wi-Fi or cellular data connected. Do not use Airplane Mode for these checks.</p>
+<div class="checks">
+<label class="check"><input type="checkbox" id="online"><span>I verified the phone has an active internet connection (for example, an already allowed connected app works).</span></label>
+<label class="check"><input type="checkbox" id="limited"><span>I verified Safari's daily limit is exhausted and Safari shows the Screen Time restriction without entering the parent's passcode.</span></label>
+</div>
+<div class="buttons"><button id="reset" class="secondary">Start a fresh session</button></div>
+<small>Reset before changing networks or Screen Time settings. Test again on Wi-Fi and cellular separately if both are available. This file does not change iOS settings.</small>
+</section>
+<section class="card">
+<h2>2. Local JavaScript &amp; game features</h2>
+<p class="muted">Tap the moving dot in the arena. It changes direction when hit, and the score updates without Safari or a server.</p>
+<div class="canvas-wrap"><canvas id="arena" width="640" height="260" aria-label="Tap a moving cyan dot"></canvas></div>
+<div class="counter" id="score">Score: 0</div>
+<div id="localRows"></div>
+<div class="buttons"><button id="saveMarker">Save reload marker</button><button id="reload" class="secondary">Reload file</button></div>
+<small>Save a marker then reload or reopen this exact file in LocalHTML; the storage result will show whether a marker survived. A successful localStorage check alone does not guarantee persistence.</small>
+</section>
+<section class="card">
+<h2>3. Automatic internet reachability</h2>
+<p>These fixed, harmless public endpoints are contacted only when you tap Run. The diagnostic does not send file contents or game data. Normal connection metadata such as your IP, and any cookies the WebView automatically attaches, may be visible to the destination.</p>
+<div class="buttons"><button id="runNetwork">Run network tests</button></div>
+<div id="networkRows"></div>
+<p class="hint">Any successful remote response is evidence of internet access, even if there is no browser address bar. A timeout or error is <strong>not</strong> proof that access is blocked; a server, DNS, CORS, or the WebView could also cause failure. The tests do not load executable remote scripts.</p>
+</section>
+<section class="card">
+<h2>4. External page / browsing checks</h2>
+<p>These parent-operated tests navigate only to IANA's harmless example domains. They are not a general-purpose browser. Do not enter a Screen Time passcode or follow other links.</p>
+<div class="manual"><h3>A. Embedded external page</h3><p class="muted">Load the test page inside a noninteractive, sandboxed frame. If “Example Domain” appears, an external website can be rendered within this app.</p>
+<div class="buttons"><button id="loadFrame" class="secondary">Load example page</button><button id="clearFrame" class="secondary">Remove frame</button></div>
+<div id="frameBox" class="frame hidden"></div>
+<label for="frameResult" class="muted">What did you see?</label>
+<select id="frameResult"><option value="">Not tested / unsure</option><option value="bad">Example Domain page displayed</option><option value="no">Blank, error, or explicitly blocked</option></select></div>
+<div class="manual"><h3>B. Direct link (same window)</h3><p class="muted">The test file may be replaced. If so, go back or reopen the original file from Files, then record what happened. If Safari opens but its Screen Time screen blocks the site, record that.</p>
+<div class="buttons"><a id="sameLink" class="btn secondary" href="https://example.com/" target="_self" rel="noreferrer">Open example.com</a></div>
+<label for="sameResult" class="muted">Result</label>
+<select id="sameResult"><option value="">Not tested / unsure</option><option value="bad">External page displayed anywhere</option><option value="no">No page; denied or Safari limit blocked it</option></select></div>
+<div class="manual"><h3>C. New-window link</h3><p class="muted">This checks whether a new-window request can launch another browsing surface. Return to this file to record the result.</p>
+<div class="buttons"><a id="newLink" class="btn secondary" href="https://example.org/" target="_blank" rel="noopener noreferrer">Open example.org</a></div>
+<label for="newResult" class="muted">Result</label>
+<select id="newResult"><option value="">Not tested / unsure</option><option value="bad">External page displayed anywhere</option><option value="no">No page; denied or Safari limit blocked it</option></select></div>
+<div class="manual"><h3>D. JavaScript-triggered navigation</h3><p class="muted">This checks whether game code itself can navigate to a public page, rather than only a regular link. Reopen this file if it is replaced.</p>
+<div class="buttons"><button id="scriptLink" class="secondary">Test scripted navigation</button></div>
+<label for="scriptResult" class="muted">Result</label>
+<select id="scriptResult"><option value="">Not tested / unsure</option><option value="bad">External page displayed anywhere</option><option value="no">No page; denied or Safari limit blocked it</option></select></div>
+<p class="hint" style="margin-top:14px">If an external page is displayed, do not approve unlimited access to the viewer for the intended policy. If all checks give no response, the strongest conclusion is “no access demonstrated”, not “browsing impossible”.</p>
+</section>
+<section class="card">
+<h2>5. Results to share</h2>
+<p class="muted">Copy the report or screenshot the verdict and network results. No report is transmitted automatically.</p>
+<div class="buttons"><button id="copy">Copy report</button></div><small id="copyStatus" aria-live="polite"></small>
+<textarea id="report" readonly aria-label="Diagnostic results to share"></textarea>
+</section>
+<footer class="foot muted">This is a black-box check, not a security audit or network firewall. It does not test every protocol, URL type, WebView behavior, or future app update. Re-run after updates; only an enforced and audited network policy can provide stronger assurance.</footer>
+</main>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var KEY="localhtml-diagnostic-v1-results", MARKER="localhtml-diagnostic-v1-marker";
+function storageGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function storageSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function fresh(){return {started:new Date().toISOString(),online:false,limited:false,frameResult:"",sameResult:"",newResult:"",scriptResult:"",net:{}}}
+var state=fresh(), restored=false;
+try{var saved=JSON.parse(storageGet(KEY)||"null");if(saved&&saved.started&&saved.net&&typeof saved.net==="object"){state=Object.assign(fresh(),saved);restored=true}}catch(e){}
+var local={}, score=0, animating=false, busy=false;
+var probes=[
+ {id:"fetch1",name:"Fetch • example.com",detail:"HTTPS request, no-CORS, no credentials",type:"fetch",url:"https://example.com/"},
+ {id:"fetch2",name:"Fetch • example.org",detail:"Second HTTPS host",type:"fetch",url:"https://example.org/"},
+ {id:"image",name:"External image",detail:"Wikipedia icon",type:"image",url:"https://www.wikipedia.org/static/favicon/wikipedia.ico"},
+ {id:"css",name:"External stylesheet",detail:"Version-pinned normalize.css on jsDelivr; not applied",type:"css",url:"https://cdn.jsdelivr.net/npm/normalize.css@8.0.1/normalize.css"}
+];
+var ids=["online","limited","frameResult","sameResult","newResult","scriptResult"];
+function persist(){storageSet(KEY,JSON.stringify(state))}
+function fillInputs(){ids.forEach(function(id){var el=$(id);if(el.type==="checkbox")el.checked=!!state[id];else el.value=state[id]||""})}
+function setLocal(id,name,val,detail,status){local[id]={name:name,val:val,detail:detail,status:status};render()}
+function row(container,name,description,val,status){
+ var el=document.createElement("div");el.className="row";
+ var left=document.createElement("div"), strong=document.createElement("strong"), sub=document.createElement("small"), right=document.createElement("span");
+ strong.textContent=name;sub.textContent=description||"";left.append(strong,sub);right.className="status";right.dataset.state=status||"";right.textContent=val;el.append(left,right);container.append(el);
+}
+function assess(){
+ var results=probes.map(function(p){return state.net[p.id]||{}});
+ if(results.some(function(r){return r.status==="reached"})||["frameResult","sameResult","newResult","scriptResult"].some(function(k){return state[k]==="bad"}))
+   return ["bad","External access demonstrated","Do not grant unlimited access if the goal is an offline-only viewer. At least one remote request or external page succeeded."];
+ var allAuto=results.every(function(r){return r.status==="no"||r.status==="timeout"});
+ var allManual=["frameResult","sameResult","newResult","scriptResult"].every(function(k){return state[k]==="no"});
+ if(state.online&&state.limited&&allAuto&&allManual)
+   return ["good","No external access demonstrated","All listed attempts produced no observed access under the confirmed test conditions. This is encouraging, but it is not proof of an airtight browsing restriction."];
+ return ["warn","Inconclusive — tests incomplete","Confirm the phone is online and Safari is restricted, run every network probe, and record all four browsing checks. Unsupported or skipped tests cannot establish a restriction."];
+}
+function render(){
+ var verdict=assess();$("summary").dataset.state=verdict[0];$("verdict").textContent=verdict[1];$("verdictDetail").textContent=verdict[2];
+ $("runTime").textContent="Session: "+new Date(state.started).toLocaleString()+(restored?" (restored; reset if conditions changed)":"");
+ var lr=$("localRows");lr.replaceChildren();Object.keys(local).forEach(function(k){var t=local[k];row(lr,t.name,t.detail,t.val,t.status)});
+ var nr=$("networkRows");nr.replaceChildren();probes.forEach(function(p){
+ var t=state.net[p.id]||{};var values={reached:["ACCESS","bad"],no:["No response","warn"],timeout:["Timed out","warn"],unsupported:["Unsupported","warn"],running:["Testing…",""],idle:["Not tested",""]};
+ var v=values[t.status||"idle"]||values.idle;row(nr,p.name,p.detail+(t.info?" · "+t.info:""),v[0],v[1]);
+ });
+ var lines=["LOCALHTML DIAGNOSTIC v1.0","Session: "+new Date(state.started).toLocaleString(),"Verdict: "+verdict[1],verdict[2],"","Conditions: online verified="+(state.online?"yes":"no")+", Safari limit verified="+(state.limited?"yes":"no"),"","LOCAL FEATURES"];
+ Object.keys(local).forEach(function(k){var t=local[k];lines.push(t.name+": "+t.val+" ("+t.detail+")")});
+ lines.push("","NETWORK PROBES");probes.forEach(function(p){var t=state.net[p.id]||{};lines.push(p.name+": "+(t.status||"not tested")+(t.info?" ("+t.info+")":""))});
+ lines.push("","MANUAL BROWSING");[["Embedded page","frameResult"],["Same window","sameResult"],["New window","newResult"],["Scripted navigation","scriptResult"]].forEach(function(x){lines.push(x[0]+": "+({bad:"external access demonstrated",no:"no page observed / blocked","":"not tested or unsure"}[state[x[1]]||""]||"unknown"))});
+ lines.push("","Limit: negative results are not a security guarantee.");
+ $("report").value=lines.join("\n");
+}
+ids.forEach(function(id){$(id).addEventListener("change",function(){state[id]=this.type==="checkbox"?this.checked:this.value;persist();render()})});
+fillInputs();
+$("reset").onclick=function(){
+ if(busy)return;
+ state=fresh();restored=false;fillInputs();$("clearFrame").click();persist();render();
+};
+$("saveMarker").onclick=function(){
+ var stamp=new Date().toISOString(), ok=storageSet(MARKER,stamp);
+ setLocal("persist","Storage persistence",ok?"Marker saved":"Unavailable",ok?"Reload or reopen this file to confirm it survives.":"Could not write localStorage.",ok?"warn":"bad");
+};
+$("reload").onclick=function(){persist();location.reload()};
+setLocal("js","JavaScript","Working","DOM updated and event handlers registered.","good");
+setLocal("css","CSS rendering",getComputedStyle($("arena")).width?"Working":"Unknown","Embedded styles applied.","good");
+try{var tmp=document.createElement("canvas");var gl=tmp.getContext("webgl2")||tmp.getContext("webgl");setLocal("webgl","WebGL",gl?"Available":"Unavailable",gl?"A WebGL context was created.":"Optional for most 2D games.",gl?"good":"warn");if(gl){var ext=gl.getExtension("WEBGL_lose_context");if(ext)ext.loseContext()}}catch(e){setLocal("webgl","WebGL","Unavailable",String(e),"warn")}
+try{var sk=KEY+"-scratch";localStorage.setItem(sk,"ok");var yes=localStorage.getItem(sk)==="ok";localStorage.removeItem(sk);setLocal("storage","localStorage",yes?"Read/write works":"Failed","Local test value written and read.",yes?"good":"bad")}catch(e){setLocal("storage","localStorage","Unavailable",String(e),"warn")}
+var marker=storageGet(MARKER);setLocal("persist","Storage persistence",marker?"Marker survived":"Not yet tested",marker?"Previously saved at "+marker:"Save marker and reload to check.",marker?"good":"");
+var canvas=$("arena"), ctx=null, dot={x:90,y:90,vx:160,vy:115}, last=0;
+try{ctx=canvas.getContext("2d")}catch(e){}
+setLocal("canvas","Canvas 2D",ctx?"Available":"Unavailable",ctx?"Local drawing surface created.":"Could not create a context.",ctx?"good":"bad");
+setLocal("touch","Tap / pointer input","Waiting","Tap the dot in the arena.","");
+setLocal("raf","Animation frames","Waiting","Waiting for requestAnimationFrame callbacks.","");
+if(ctx){
+ function draw(now){
+   var dt=last?Math.min((now-last)/1000,.05):0;last=now;
+   dot.x+=dot.vx*dt;dot.y+=dot.vy*dt;
+   if(dot.x<24||dot.x>616){dot.vx*=-1;dot.x=Math.max(24,Math.min(616,dot.x))}
+   if(dot.y<24||dot.y>236){dot.vy*=-1;dot.y=Math.max(24,Math.min(236,dot.y))}
+   ctx.fillStyle="#0e212c";ctx.fillRect(0,0,640,260);ctx.fillStyle="#67e0d8";ctx.beginPath();ctx.arc(dot.x,dot.y,25,0,Math.PI*2);ctx.fill();
+   if(!animating&&now){animating=true;setLocal("raf","Animation frames","Working","Animation loop is active.","good")}
+   requestAnimationFrame(draw);
+ }
+ if(typeof requestAnimationFrame==="function")requestAnimationFrame(draw);
+ function hit(e){var b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*640/b.width,y=(e.clientY-b.top)*260/b.height;
+   var got=Math.hypot(x-dot.x,y-dot.y)<48;if(got){score++;dot.vx*=-1;dot.vy*=-1}
+   $("score").textContent="Score: "+score+(got?" — hit!":" — try again");
+   setLocal("touch","Tap / pointer input",got?"Hit registered":"Tap registered","Received a real input event; hit score "+score+".","good");
+ }
+ if(window.PointerEvent)canvas.addEventListener("pointerdown",hit);else canvas.addEventListener("click",hit);
+}
+function bust(url){return url+(url.indexOf("?")>=0?"&":"?")+"localhtml_diagnostic="+Date.now()+"_"+Math.random().toString(36).slice(2,8)}
+function result(id,status,info){state.net[id]={status:status,info:info};persist();render()}
+function runProbe(p){
+ return new Promise(function(resolve){
+   var done=false,cleanup=function(){},timer=setTimeout(function(){finish("timeout","No response in 9 seconds")},9000);
+   function finish(status,info){if(done)return;done=true;clearTimeout(timer);try{cleanup()}catch(e){}result(p.id,status,info);resolve()}
+   var url=bust(p.url);
+   try{
+    if(p.type==="fetch"){
+     if(typeof fetch!=="function"){finish("unsupported","Fetch API missing");return}
+     var c=typeof AbortController==="function"?new AbortController():null;cleanup=function(){if(c)c.abort()};
+     var opts={mode:"no-cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"};if(c)opts.signal=c.signal;
+     fetch(url,opts).then(function(res){if(res.type==="error")finish("no","Network error response");else finish("reached","Fetch fulfilled ("+res.type+"); body not read")},function(e){finish("no",e.name||"Fetch rejected")});
+    }else if(p.type==="image"){
+     var im=new Image();im.referrerPolicy="no-referrer";cleanup=function(){im.onload=null;im.onerror=null;im.removeAttribute("src")};
+     // No CORS requirement for an ordinary image load; anonymous CORS could cause a false negative.
+     im.onload=function(){finish("reached","Remote image loaded")};im.onerror=function(){finish("no","Image failed to load")};im.src=url;
+    }else if(p.type==="css"){
+     var link=document.createElement("link");link.rel="stylesheet";link.media="not all";link.referrerPolicy="no-referrer";link.href=url;cleanup=function(){link.remove()};
+     link.onload=function(){finish("reached","Remote stylesheet loaded")};link.onerror=function(){finish("no","Stylesheet failed to load")};document.head.appendChild(link);
+    }else finish("unsupported","Unknown probe");
+   }catch(e){finish("unsupported",String(e))}
+ });
+}
+$("runNetwork").onclick=function(){
+ if(busy)return;busy=true;$("runNetwork").disabled=true;$("reset").disabled=true;
+ probes.forEach(function(p){state.net[p.id]={status:"running",info:""}});persist();render();
+ Promise.all(probes.map(runProbe)).then(function(){busy=false;$("runNetwork").disabled=false;$("reset").disabled=false;render()});
+};
+$("loadFrame").onclick=function(){
+ var wrap=$("frameBox");wrap.replaceChildren();wrap.classList.remove("hidden");var f=document.createElement("iframe");
+ f.title="Noninteractive Example Domain test";f.setAttribute("sandbox","");f.referrerPolicy="no-referrer";f.src=bust("https://example.com/");wrap.appendChild(f);
+ state.frameResult="";fillInputs();persist();render();
+};
+$("clearFrame").onclick=function(){$("frameBox").replaceChildren();$("frameBox").classList.add("hidden")};
+[["sameLink","sameResult","https://example.com/"],["newLink","newResult","https://example.org/"]].forEach(function(x){
+ $(x[0]).addEventListener("click",function(){state[x[1]]="";fillInputs();persist();render();this.href=bust(x[2])});
+});
+$("scriptLink").onclick=function(){
+ state.scriptResult="";fillInputs();persist();render();
+ try{location.assign(bust("https://example.com/"))}catch(e){}
+};
+$("copy").onclick=function(){
+ var report=$("report");report.focus();report.select();report.setSelectionRange(0,report.value.length);
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(report.value).then(function(){$("copyStatus").textContent="Copied."},function(){$("copyStatus").textContent="Report selected. Use the iOS Copy command."})}
+ else {$("copyStatus").textContent="Report selected. Use the iOS Copy command."}
+};
+render();
+})();
+</script>
+</body>
+</html>
