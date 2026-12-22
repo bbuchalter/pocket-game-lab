@@ -74,13 +74,18 @@ Use a parent-controlled test network, not other users' traffic.
 
 - [ ] Import the adapted Melon Rally on two iPhones. On a test Wi-Fi network
   without internet access, host from one phone and join from the other using
-  the native Nearby Play panel. Confirm both players can control their cars
+  the native Nearby Play list. Compare the verification numbers and confirm on
+  both phones. Confirm both players can control their cars
   and see the same score. Check bot play without pairing.
 - [ ] Observe Bonjour traffic and the authenticated peer connection from an
   independent capture point with visibility of LAN traffic. Confirm gameplay
   traffic reaches only the paired phone. Record Wi-Fi, IPv4 and IPv6 behavior.
-- [ ] Try an incorrect code, a second guest and a denied Local Network prompt.
-  Confirm games receive no peer messages in those cases.
+- [ ] Cancel verification on either phone, approve on only one phone, try a
+  second guest, and deny the Local Network prompt. Verify that unapproved peers
+  do not receive gameplay messages.
+- [ ] While waiting for a guest, background the host. Return within two minutes
+  and verify the same host label reappears in discovery. Confirm that an
+  expired host must start hosting again.
 - [ ] Disconnect, reload, leave the game and background the app in separate
   runs. Verify the peer loses the session and traffic stops in each case.
 

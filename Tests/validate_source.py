@@ -73,7 +73,7 @@ assert plist["WKAppBoundDomains"]==["gamebox:","gamebox.invalid"]
 assert "NSAppTransportSecurity" not in plist
 assert "CFBundleURLTypes" not in plist
 assert plist.get("NSLocalNetworkUsageDescription")
-assert plist["NSBonjourServices"] == ["_pgl-play._tcp"]
+assert plist["NSBonjourServices"] == ["_pgl-near-v2._tcp"]
 assert "NSCameraUsageDescription" not in plist and "NSMicrophoneUsageDescription" not in plist
 native='\n'.join(f.read_text() for f in (root/'GameBox').glob('*.swift'))
 assert 'URLSession(' not in native and 'UIApplication.shared.open' not in native

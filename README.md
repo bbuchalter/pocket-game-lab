@@ -11,8 +11,10 @@ For game authors and coding agents, see the [Game Author Guide](Docs/GAME-AUTHOR
 The development build includes a Nearby Play preview. For a two-device test,
 import [Melon Rally Nearby](Examples/melon-rally-nearby.html) on both iPhones,
 connect to the same Wi-Fi network, and open **Nearby Play** in each player toolbar.
-Host on one phone and enter its pairing code on the other. Allow local network
-access when prompted. Return to the game on both devices after pairing.
+Host on one phone. On the other, tap **Find nearby games** and select the host
+label shown on the first phone. Allow local network access when prompted.
+Compare the verification numbers on both screens and tap **Numbers match** on
+both phones if they agree. Return to the game after pairing.
 
 ## Start on your Mac
 

@@ -27,7 +27,9 @@ Import the game on the target iPhone or iPad. Try every mode, verify touch contr
 
 ## Nearby Play preview
 
-Feature-detect `window.pocketGameLabNearby?.version === 1`. This reports interface availability. Players start or end the connection in the native **Nearby Play** toolbar panel. Host on one device, share its pairing code directly with the other player, and enter it on the second device. Import the same game on both devices and connect them to the same Wi-Fi network.
+Feature-detect `window.pocketGameLabNearby?.version === 1`. This reports interface availability. Import the same game on both devices and connect them to the same Wi-Fi network. In the native **Nearby Play** toolbar panel, host on one device and select its label from **Find nearby games** on the other. Compare the verification number shown on both screens and confirm on both devices. The game receives the connection event after both players approve.
+
+Hosting pauses while Pocket Game Lab is in the background and resumes with the same host label if the host returns within the original two-minute window. Backgrounding during verification or gameplay ends that connection.
 
 | JavaScript interface | Behavior |
 | --- | --- |

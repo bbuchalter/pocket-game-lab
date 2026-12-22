@@ -43,14 +43,16 @@ local JSON/asset fetches if supported. Direct navigation to blob/data is denied.
 ## Nearby Play preview
 
 The development build adds one explicit exception to the LAN requirement above.
-Native controls start Wi-Fi Bonjour discovery and a single TLS pre-shared-key connection.
-The host shares a high-entropy, short-lived pairing code outside the game. Bonjour
-advertises a derived service name. Possession of the code authorizes the peer, so
-share it privately. Raw WebRTC stays disabled. The game can send text to or receive
-text from the connected peer. The peer can record or forward received content.
+Native controls start Wi-Fi Bonjour discovery and a single TLS connection. Bonjour
+advertises a temporary public host identifier. It identifies the service in the
+picker and supplies the public PSK for an ephemeral ECDHE-PSK handshake. Both
+players compare a 12-digit verification number derived from that connection's TLS
+exporter before approving. Do not approve a mismatch. Game messages are enabled
+after both native approvals arrive. The approved peer can record or forward game
+messages. Raw WebRTC stays disabled.
 
 Before release, verify two physical devices can pair with internet access removed,
-and observe Bonjour and gameplay traffic externally. Check that an incorrect code,
+and observe Bonjour and gameplay traffic externally. Check that a rejected pairing,
 a second peer, reload, navigation, backgrounding, and game exit cannot leave an
 unauthorized session active. Wi-Fi selection and Bonjour discovery require validation
 on the target networks and do not constitute an OS-level egress filter.

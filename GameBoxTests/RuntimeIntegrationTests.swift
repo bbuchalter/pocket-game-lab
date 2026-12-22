@@ -1,6 +1,6 @@
 import XCTest
 import Network
-import Security
+import Testing
 import WebKit
 @testable import GameBox
 
@@ -48,53 +48,95 @@ final class RuntimeIntegrationTests: XCTestCase {
     }
 
     @MainActor
-    func testNearbyRejectsInvalidCodeAndDisconnectedSend() async {
+    func testNearbyRejectsDirectAddressesAndDisconnectedSend() async {
         let nearby = NearbyGame()
-        nearby.join(code: "192.168.1.10:8080")
-        XCTAssertEqual(nearby.state, .failed)
+        XCTAssertNil(NearbyGame.Host(endpoint: .hostPort(host: "192.168.1.10", port: 8080)))
+        nearby.approve()
+        XCTAssertEqual(nearby.state, .idle)
         XCTAssertFalse(nearby.send("gameplay"))
         nearby.stop()
         XCTAssertEqual(nearby.state, .idle)
     }
 
     @MainActor
-    func testNearbyTLSConnectionOnLoopback() async throws {
-        let code = UUID().uuidString
-        let serverParameters = try XCTUnwrap(NearbyGame.parameters(code: code))
-        let clientParameters = try XCTUnwrap(NearbyGame.parameters(code: code))
-        // Exercise TLS and framing independently of Wi-Fi and Bonjour discovery.
+    func testNearbyHostKeepsOriginalCodeAndDeadlineAcrossBackgrounding() async {
+        let nearby = NearbyGame()
+        defer { nearby.stop() }
+        nearby.host()
+        let originalState = nearby.state
+        let originalDeadline = nearby.hostingExpiresAt
+        guard case .hosting = originalState else {
+            return XCTFail("Expected a pending host session")
+        }
+        XCTAssertNotNil(originalDeadline)
+        nearby.enterBackground()
+        XCTAssertEqual(nearby.state, originalState)
+        nearby.becomeActive()
+        XCTAssertEqual(nearby.state, originalState)
+        XCTAssertEqual(nearby.hostingExpiresAt, originalDeadline)
+
+        nearby.enterBackground()
+        nearby.stop()
+        nearby.becomeActive()
+        XCTAssertEqual(nearby.state, .idle)
+        XCTAssertNil(nearby.hostingExpiresAt)
+    }
+
+}
+
+@MainActor
+struct NearbyApprovalTests {
+    @Test
+    func gameplayRequiresBothPlayersToApprove() async throws {
+        let id = UUID().uuidString.lowercased()
+        let serverParameters = try #require(NearbyGame.parameters(serviceID: id))
+        let clientParameters = try #require(NearbyGame.parameters(serviceID: id))
+        // Exercise verification and gameplay framing independently of Bonjour.
         serverParameters.requiredInterfaceType = .loopback
         clientParameters.requiredInterfaceType = .loopback
+
+        let host = NearbyGame()
+        let guest = NearbyGame()
+        var received: String?
+        host.onMessage = { received = $0 }
         let listener = try NWListener(using: serverParameters)
-        let listening = expectation(description: "Test listener ready")
-        listener.stateUpdateHandler = { state in
-            if case .ready = state { listening.fulfill() }
-        }
-        let received = expectation(description: "Authenticated gameplay message received")
-        listener.newConnectionHandler = { server in
-            server.start(queue: .main)
-            NearbyGame.read(from: server) { message in
-                XCTAssertEqual(message, "ready")
-                server.cancel()
-                received.fulfill()
-            }
+        listener.newConnectionHandler = { candidate in
+            MainActor.assumeIsolated { host.connect(candidate, role: "host") }
         }
         listener.start(queue: .main)
-        defer { listener.cancel() }
-        await fulfillment(of: [listening], timeout: 5)
-        let port = try XCTUnwrap(listener.port)
-        let client = NWConnection(host: "127.0.0.1", port: port, using: clientParameters)
-        defer { client.cancel() }
-        client.stateUpdateHandler = { [weak client] state in
-            guard case .ready = state, let client else { return }
-            let tls = client.metadata(definition: NWProtocolTLS.definition) as? NWProtocolTLS.Metadata
-            XCTAssertEqual(tls.map {
-                sec_protocol_metadata_get_negotiated_tls_ciphersuite($0.securityProtocolMetadata).rawValue
-            }, TLS_PSK_WITH_AES_128_GCM_SHA256)
-            client.send(content: NearbyGame.frame("ready"),
-                        completion: .contentProcessed { XCTAssertNil($0) })
+        defer {
+            listener.cancel()
+            host.stop()
+            guest.stop()
         }
-        client.start(queue: .main)
-        await fulfillment(of: [received], timeout: 5)
+
+        try await waitUntil { (listener.port?.rawValue ?? 0) != 0 }
+        let port = try #require(listener.port)
+        guest.connect(NWConnection(host: "127.0.0.1", port: port, using: clientParameters), role: "join")
+        try await waitUntil {
+            guard case .verifying = host.state, case .verifying = guest.state else { return false }
+            return true
+        }
+        #expect(host.state == guest.state)
+        #expect(!host.send("too early"))
+        #expect(!guest.send("too early"))
+
+        guest.approve()
+        #expect(guest.state == .awaitingApproval)
+        #expect(!guest.send("still too early"))
+        host.approve()
+
+        try await waitUntil { host.state == .connected && guest.state == .connected }
+        #expect(guest.send("ready"))
+        try await waitUntil { received != nil }
+        #expect(received == "ready")
+    }
+
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition() && ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        try #require(condition())
     }
 }

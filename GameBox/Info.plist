@@ -17,7 +17,7 @@
   <key>NSLocalNetworkUsageDescription</key>
   <string>Pair with a friend on the same Wi-Fi network for nearby games.</string>
   <key>NSBonjourServices</key>
-  <array><string>_pgl-play._tcp</string></array>
+  <array><string>_pgl-near-v2._tcp</string></array>
   <key>WKAppBoundDomains</key>
   <array><string>gamebox:</string><string>gamebox.invalid</string></array>
   <key>CFBundleDocumentTypes</key>

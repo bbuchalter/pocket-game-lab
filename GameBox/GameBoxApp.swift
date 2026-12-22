@@ -246,7 +246,8 @@ struct PlayerView: View {
         .task { await session.start() }
         .onDisappear { session.stop() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { session.nearby.stop() }
+            if phase == .background { session.nearby.enterBackground() }
+            if phase == .active { session.nearby.becomeActive() }
         }
         .sheet(isPresented: $showNearby) {
             NearbyPlayView(nearby: session.nearby)
@@ -297,7 +298,6 @@ private struct WebViewHost: UIViewRepresentable {
 private struct NearbyPlayView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var nearby: NearbyGame
-    @State private var code = ""
 
     var body: some View {
         NavigationStack {
@@ -309,27 +309,30 @@ private struct NearbyPlayView: View {
                     }
                     Text("The current game can exchange messages with your paired device.")
                     Button("Host nearby game") { nearby.host() }
-                    TextField("Host’s pairing code", text: $code)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                    Button("Join nearby game") {
-                        nearby.join(code: code)
-                        code = ""
-                    }
-                    .disabled(code.isEmpty)
-                case .hosting(let pairing):
-                    Text("Share this one-time code with your friend. Use the same Wi-Fi network.")
-                    Text(pairing).font(.system(.body, design: .monospaced)).textSelection(.enabled)
-                    Button("Copy pairing code") {
-                        UIPasteboard.general.setItems([[UTType.plainText.identifier: pairing]], options: [
-                            .localOnly: true,
-                            .expirationDate: Date().addingTimeInterval(120)
-                        ])
-                    }
+                    Button("Find nearby games") { nearby.browse() }
+                case .hosting(let id):
+                    Text("Ask your friend to select Host \(String(id.suffix(4)).uppercased()) on their phone.")
+                    ProgressView("Waiting for a player…")
                     Button("Cancel hosting", role: .cancel) { nearby.stop() }
+                case .browsing:
+                    if nearby.hosts.isEmpty {
+                        ProgressView("Looking for hosts on this Wi-Fi network…")
+                    }
+                    ForEach(nearby.hosts) { host in
+                        Button("Host \(host.label)") { nearby.join(host) }
+                    }
+                    Button("Stop searching", role: .cancel) { nearby.stop() }
                 case .joining:
                     ProgressView("Connecting to host…")
                     Button("Cancel joining", role: .cancel) { nearby.stop() }
+                case .verifying(let number):
+                    Text("Compare this number with your friend’s screen.")
+                    Text(number).font(.system(.title2, design: .monospaced))
+                    Button("Numbers match") { nearby.approve() }
+                    Button("Cancel pairing", role: .cancel) { nearby.stop() }
+                case .awaitingApproval:
+                    ProgressView("Waiting for your friend to confirm…")
+                    Button("Cancel pairing", role: .cancel) { nearby.stop() }
                 case .connected:
                     Text("Connected. Return to the game to play.")
                     Button("Disconnect", role: .destructive) { nearby.stop() }
