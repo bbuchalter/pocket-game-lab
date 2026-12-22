@@ -187,7 +187,7 @@ final class GameLibrary: ObservableObject {
         guard let url = Bundle.main.url(forResource: "Demo", withExtension: nil) else {
             message = "Bundled demo was not found."; return
         }
-        importURL(url, title: "GameBox Demo")
+        importURL(url, title: String(localized: "Orbit Tap"))
     }
 
     func installDiagnostic() {

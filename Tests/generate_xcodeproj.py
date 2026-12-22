@@ -83,7 +83,7 @@ for mode in ['Debug','Release']:
         'CODE_SIGN_STYLE':'Automatic',
         'CURRENT_PROJECT_VERSION':'1',
         'MARKETING_VERSION':'0.1',
-        'PRODUCT_BUNDLE_IDENTIFIER':'com.gamebox.prototype',
+        'PRODUCT_BUNDLE_IDENTIFIER':'dev.buchalter.pocketgamelab',
         'PRODUCT_NAME':q('$(TARGET_NAME)'),
         'INFOPLIST_FILE':q('GameBox/Info.plist'),
         'GENERATE_INFOPLIST_FILE':'NO',
@@ -95,7 +95,7 @@ for mode in ['Debug','Release']:
     test_configs.append(cfg('test',mode,{
         'CODE_SIGN_STYLE':'Automatic',
         'GENERATE_INFOPLIST_FILE':'YES',
-        'PRODUCT_BUNDLE_IDENTIFIER':'com.gamebox.prototype.tests',
+        'PRODUCT_BUNDLE_IDENTIFIER':'dev.buchalter.gamebox.tests',
         'PRODUCT_NAME':q('$(TARGET_NAME)'),
         'BUNDLE_LOADER':q('$(TEST_HOST)'),
         'TEST_HOST':q('$(BUILT_PRODUCTS_DIR)/GameBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GameBox'),

@@ -72,7 +72,8 @@ plist=plistlib.loads((root/'GameBox/Info.plist').read_bytes())
 assert plist["WKAppBoundDomains"]==["gamebox:","gamebox.invalid"]
 assert "NSAppTransportSecurity" not in plist
 assert "CFBundleURLTypes" not in plist
-assert "NSLocalNetworkUsageDescription" not in plist
+assert plist.get("NSLocalNetworkUsageDescription")
+assert plist["NSBonjourServices"] == ["_pgl-play._tcp"]
 assert "NSCameraUsageDescription" not in plist and "NSMicrophoneUsageDescription" not in plist
 native='\n'.join(f.read_text() for f in (root/'GameBox').glob('*.swift'))
 assert 'URLSession(' not in native and 'UIApplication.shared.open' not in native
@@ -81,6 +82,9 @@ for text in ('limitsNavigationsToAppBoundDomains = true','content.add(rules)','s
     assert text in session,text
 assert session.index('store.proxyConfigurations = [proxyConfig]') < session.index('view.load(URLRequest(url: preflight')
 assert session.index('handler.activateGameResources()') < session.index('webView.load(URLRequest(url: entry')
+for text in ('requiredInterfaceType = .wifi', 'sec_protocol_options_add_pre_shared_key',
+             'message.frameInfo.isMainFrame', 'length <= maximumBytes'):
+    assert text in session, text
 proxy=(root/'GameBox/DenyProxy.swift').read_text()
 assert 'config.allowFailover = false' in proxy and 'requiredInterfaceType = .loopback' in proxy and 'connection.cancel()' in proxy
 assert 'NWConnection(' not in proxy
@@ -89,7 +93,7 @@ print('PASS: static checks for baseline network boundaries and startup ordering.
 node=shutil.which('node')
 if node:
     scripts=[]
-    for html in (root/'GameBox/Resources').rglob('*.html'):
+    for html in [*(root/'GameBox/Resources').rglob('*.html'), *(root/'Examples').glob('*.html')]:
         scripts.extend((str(html.relative_to(root)), x) for x in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',html.read_text(),re.S|re.I) if x.strip())
     scripts.extend((str(p.relative_to(root)),p.read_text()) for p in (root/'GameBox/Resources').rglob('*.js'))
     scripts.append(('document-start hardening',re.search(r'private static let hardeningScript = #"""(.*?)"""#',session,re.S).group(1)))

@@ -2,7 +2,7 @@
 
 **Status: not executed on iOS.** Record the actual device and build number.
 Every test below is for parent/developer supervised validation. Do not make
-GameBox always-allowed yet.
+Pocket Game Lab always-allowed yet.
 
 ## Phase A — build and local compatibility
 
@@ -28,7 +28,7 @@ GameBox always-allowed yet.
 - [ ] Use a known online connection; verify connectivity in an already allowed
   communications/download app. For the test, exhaust Safari's 15-minute
   Screen Time allocation and verify its restriction screen.
-- [ ] In GameBox menu, install and open parent network diagnostic; check both
+- [ ] In Pocket Game Lab menu, install and open parent network diagnostic; check both
   test-condition boxes, run automatic probes, then conduct every manual test.
 - [ ] No Fetch/XHR, image, CSS, iframe, same-window, new-window, or script
   navigation to public example sites succeeds. No Safari or other browser opens
@@ -50,7 +50,7 @@ Use a parent-controlled test network, not other users' traffic.
 
 - [ ] Use UniFi gateway/client telemetry or a controlled network with packet
   capture to observe the test device; isolate it from other devices, close
-  background apps and establish a baseline with GameBox closed. Client
+  background apps and establish a baseline with Pocket Game Lab closed. Client
   traffic summaries alone may miss DNS, IPv6, UDP or LAN traffic.
 - [ ] Ideally use a parent-controlled Mac on the test LAN to capture relevant
   traffic or run a test endpoint; inspect the endpoint logs and both IPv4 and
@@ -58,16 +58,31 @@ Use a parent-controlled test network, not other users' traffic.
   its exact authorized address is known. This package deliberately does not
   scan LAN devices or include a general URL-entry tool.
 - [ ] Verify *zero* attributable outbound traffic initiated by imported game
-  code to the controlled endpoints, including DNS, TCP, UDP, HTTP/HTTPS,
+  code outside an authorized Nearby Play session, including DNS, TCP, UDP, HTTP/HTTPS,
   WebSocket, WebRTC/STUN, prefetch, and beacon tests. Record other system
   background traffic separately; it is not automatically evidence of leakage.
 - [ ] Verify the deny proxy listens only on loopback and creates no outbound
-  connections; no Local Network permission is required or granted.
+  connections. Verify the Local Network prompt appears only after starting
+  native Nearby Play hosting or joining.
 - [ ] For failure-mode testing in a **development build only**, deliberately
   break the content rule list or proxy initialization and verify that no
   imported document can load. Revert the test changes and rebuild.
 - [ ] Independent review of architecture and iOS SDK behavior, particularly
-  non-HTTP networking, before treating GameBox as unrestricted for local games.
+  non-HTTP networking, before treating Pocket Game Lab as unrestricted for local games.
+
+## Phase D — Nearby Play preview
+
+- [ ] Import the adapted Melon Rally on two iPhones. On a test Wi-Fi network
+  without internet access, host from one phone and join from the other using
+  the native Nearby Play panel. Confirm both players can control their cars
+  and see the same score. Check bot play without pairing.
+- [ ] Observe Bonjour traffic and the authenticated peer connection from an
+  independent capture point with visibility of LAN traffic. Confirm gameplay
+  traffic reaches only the paired phone. Record Wi-Fi, IPv4 and IPv6 behavior.
+- [ ] Try an incorrect code, a second guest and a denied Local Network prompt.
+  Confirm games receive no peer messages in those cases.
+- [ ] Disconnect, reload, leave the game and background the app in separate
+  runs. Verify the peer loses the session and traffic stops in each case.
 
 ## Report
 

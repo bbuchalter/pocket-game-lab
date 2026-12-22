@@ -1,10 +1,18 @@
-# GameBox 0.1 — local runtime security prototype
+# Pocket Game Lab 0.1 — local runtime security prototype
 
-GameBox runs copied HTML, CSS, JavaScript, and locally bundled media on iPhone/iPad.
+Pocket Game Lab runs copied HTML, CSS, JavaScript, and locally bundled media on iPhone/iPad.
 It is intended to let Cruz play and test his own games without granting another
 general-purpose web browser. **This revision is a developer prototype, not a
 validated offline sandbox. Do not put it on the Screen Time always-allowed list
 until the acceptance procedure below is complete.**
+
+For game authors and coding agents, see the [Game Author Guide](Docs/GAME-AUTHOR-GUIDE.md).
+
+The development build includes a Nearby Play preview. For a two-device test,
+import [Melon Rally Nearby](Examples/melon-rally-nearby.html) on both iPhones,
+connect to the same Wi-Fi network, and open **Nearby Play** in each player toolbar.
+Host on one phone and enter its pairing code on the other. Allow local network
+access when prompted. Return to the game on both devices after pairing.
 
 ## Start on your Mac
 
@@ -14,14 +22,14 @@ until the acceptance procedure below is complete.**
 3. Run tests (Command-U), including the native policy tests, import tests,
    content-rule compilation, and trusted local page integration smoke test.
 4. For an actual iPhone, open the GameBox target → Signing & Capabilities.
-   Select your existing Apple Developer team, enable automatic signing, and
-   replace `com.gamebox.prototype` with your own unique bundle ID if needed.
-   For a physical-device test target, select the same team and update the
-   test bundle ID if necessary. No special entitlement or App Group is intended.
+   Select your existing Apple Developer team and enable automatic signing.
+   The app uses `dev.buchalter.pocketgamelab`, and the test target uses
+   `dev.buchalter.gamebox.tests`. For physical-device tests, select the same
+   team for the test target. No special entitlement or App Group is intended.
 5. Connect your iPhone, trust the Mac if requested, enable Developer Mode if
    iOS requires it, select the device and click Run. Use your development
    signing profile. First test on a parent-controlled iPhone if available.
-6. In GameBox, tap **… → Install bundled demo**, then play Orbit Tap. Next,
+6. In Pocket Game Lab, tap **… → Install bundled demo**, then play Orbit Tap. Next,
    install the **parent network diagnostic** and **extended security diagnostic**
    from the same menu. Perform the checklist in
    [Docs/ACCEPTANCE.md](Docs/ACCEPTANCE.md) with Safari's limit enforced.
@@ -50,9 +58,9 @@ globally off for the physical-device installation.
 - Single HTML files and folders containing root-level `index.html` or
   `index.htm`; local assets and additional HTML pages within the copied game.
 - Document-type registration for HTML so iOS can offer to open files with
-  GameBox. The exact Claude/Files share-sheet behavior needs device testing;
+  Pocket Game Lab. The exact Claude/Files share-sheet behavior needs device testing;
   a dedicated share-extension target is not included yet. If sharing does not
-  offer GameBox, save to Files and import there.
+  offer Pocket Game Lab, save to Files and import there.
 - A per-game UUID and named persistent `WKWebsiteDataStore`; browser storage
   persistence and separation must be tested on real hardware.
 - A native local scheme handler, bounded files/project sizes, symlink rejection,
@@ -66,6 +74,28 @@ globally off for the physical-device installation.
   audio, local JSON fetch, save state and local navigation).
 - The original LocalHTML diagnostic and an extended network/API diagnostic.
 - XCTest policy, import, and runtime smoke tests; a host-side structure validator.
+
+## Using open-source JavaScript libraries
+
+Use a JavaScript CDN such as jsDelivr on your development computer to
+download a browser build of the library at an exact version. Save it inside
+the game's folder, alongside any required assets and license notices. For a
+library with module dependencies, bundle them on your development computer
+into a browser script that can run with local files.
+
+For example, if you saved the library as `vendor/library.min.js`, reference
+it before your own game script in the root `index.html`:
+
+```html
+<script defer src="./vendor/library.min.js"></script>
+<script defer src="./game.js"></script>
+```
+
+Import the whole game folder so Pocket Game Lab copies both scripts and any assets.
+Use relative paths for all scripts, styles, fonts, and other assets the
+library loads. Choose builds that work without remote services, workers, or
+`unsafe-eval`. To upgrade a library, update the local copy and reimport the
+folder. Pocket Game Lab serves the imported files from the game's private origin.
 
 ## Deliberate constraints for v0.1
 

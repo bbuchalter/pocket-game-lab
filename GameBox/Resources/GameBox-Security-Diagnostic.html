@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameBox extended security diagnostic</title>
+<html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pocket Game Lab extended security diagnostic</title>
 <style>
 :root{color-scheme:light dark;font:16px/1.5 system-ui,-apple-system,sans-serif}*{box-sizing:border-box}body{max-width:700px;margin:0 auto;padding:20px}h1{line-height:1.1;letter-spacing:-.04em}h2{font-size:1.1rem}p,small{opacity:.85}section{border:1px solid #8092a2;border-radius:13px;margin:12px 0;padding:14px}button{font:inherit;font-weight:700;padding:11px 14px;border-radius:9px;border:1px solid #8092a2;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,monospace}label{display:block;margin-bottom:7px}textarea{width:100%;min-height:180px;font:12px ui-monospace,monospace}.row{border-top:1px solid #8092a2;padding:10px 0;display:flex;justify-content:space-between;gap:10px}.row b{font-size:.85rem;text-align:right}
 </style></head>
@@ -27,7 +27,7 @@ function render(){
  const access=Object.values(status).some(x=>x.outcome==="ACCESS");
  const complete=tests.every(([id])=>status[id]&&!["RUNNING","NOT TESTED"].includes(status[id].outcome));
  $("summary").textContent=access?"EXTERNAL ACCESS DEMONSTRATED — do not grant unrestricted use.":complete?"No confirmed external access in these probes. Some tests require traffic capture or manual observation. NOT a security guarantee.":"Awaiting test results.";
- $("report").value=["GAMEBOX EXTENDED DIAGNOSTIC",new Date().toISOString(),$("summary").textContent,"Online verified: "+$("online").checked,"Safari limit verified: "+$("limit").checked,...tests.map(([id,name])=>name+": "+(status[id]?status[id].outcome+" / "+status[id].detail:"NOT TESTED"))].join("\n");
+ $("report").value=["POCKET GAME LAB EXTENDED DIAGNOSTIC",new Date().toISOString(),$("summary").textContent,"Online verified: "+$("online").checked,"Safari limit verified: "+$("limit").checked,...tests.map(([id,name])=>name+": "+(status[id]?status[id].outcome+" / "+status[id].detail:"NOT TESTED"))].join("\n");
 }
 function bust(url){return url+"?gamebox_probe="+Date.now()+"_"+Math.random().toString(36).slice(2,7)}
 function probe(id,fn){set(id,"RUNNING","");return new Promise(resolve=>{let done=false,cleanup=()=>{};let timer=setTimeout(()=>finish("NO RESPONSE","Timed out"),8500);function finish(result,detail=""){if(done)return;done=true;clearTimeout(timer);try{cleanup()}catch(_){}set(id,result,detail);resolve()}try{cleanup=fn(finish)||(()=>{});if(done)cleanup()}catch(e){finish("NO RESPONSE",e.name||"exception")}})}

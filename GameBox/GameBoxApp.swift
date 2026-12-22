@@ -76,7 +76,7 @@ struct LibraryView: View {
                     }
                 }
             }
-            .navigationTitle("GameBox")
+            .navigationTitle("Pocket Game Lab")
             .safeAreaInset(edge: .bottom) {
                 HStack(alignment: .top, spacing: 9) {
                     Image(systemName: "exclamationmark.shield")
@@ -131,7 +131,7 @@ struct LibraryView: View {
                     ContentUnavailableView("Game unavailable", systemImage: "exclamationmark.triangle")
                 }
             }
-            .alert("GameBox", isPresented: Binding(get: { library.message != nil }, set: { if !$0 { library.message = nil } })) {
+            .alert("Pocket Game Lab", isPresented: Binding(get: { library.message != nil }, set: { if !$0 { library.message = nil } })) {
                 Button("OK", role: .cancel) { library.message = nil }
             } message: { Text(library.message ?? "") }
             .confirmationDialog("Delete this game and its saved data?",
@@ -144,11 +144,11 @@ struct LibraryView: View {
                 NavigationStack {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 15) {
-                            Text("GameBox 0.1").font(.title.bold())
+                            Text("Pocket Game Lab 0.1").font(.title.bold())
                             Text("A copied, local HTML game runtime for testing. It is not yet an audited sandbox or a replacement for Screen Time.")
                             Text("Local resources are served through a per-game scheme. App-Bound Domains, content rules, CSP, a denying loopback proxy and navigation delegates are configured before launch.")
                             Text("There is no network switch or address bar. The diagnostics must be run on an online device, after Safari's limit is reached. Monitor actual egress on a controlled network.")
-                            Text("Importing from an iCloud or third-party Files provider may use that provider's network connection before game execution. GameBox itself copies the selected files and does not fetch assets.")
+                            Text("Importing from an iCloud or third-party Files provider may use that provider's network connection before game execution. Pocket Game Lab copies the selected files and does not fetch assets.")
                                 .foregroundStyle(.secondary)
                         }
                         .padding()
@@ -168,6 +168,8 @@ struct LibraryView: View {
 @MainActor
 struct PlayerView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var showNearby = false
     @StateObject private var session: GameSession
     @State private var showConsole = false
     @State private var controlsHidden = false
@@ -195,6 +197,10 @@ struct PlayerView: View {
                         Button { session.reload() } label: { Image(systemName: "arrow.clockwise").frame(minWidth: 36, minHeight: 44) }
                             .accessibilityLabel("Reload game")
                             .disabled(!session.ready)
+                        Button { showNearby = true } label: {
+                            Label("Nearby play", systemImage: "person.2").labelStyle(.iconOnly)
+                        }
+                        .disabled(!session.ready)
                         Button { showConsole = true } label: { Image(systemName: "terminal").frame(minWidth: 36, minHeight: 44) }
                             .accessibilityLabel("JavaScript console")
                         Button { controlsHidden = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right").frame(minWidth: 36, minHeight: 44) }
@@ -239,6 +245,12 @@ struct PlayerView: View {
         .statusBarHidden(controlsHidden && session.failure == nil)
         .task { await session.start() }
         .onDisappear { session.stop() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { session.nearby.stop() }
+        }
+        .sheet(isPresented: $showNearby) {
+            NearbyPlayView(nearby: session.nearby)
+        }
         .sheet(isPresented: $showConsole) {
             NavigationStack {
                 ScrollView {
@@ -278,4 +290,55 @@ private struct WebViewHost: UIViewRepresentable {
     let webView: WKWebView
     func makeUIView(context: Context) -> WKWebView { webView }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
+}
+
+
+@MainActor
+private struct NearbyPlayView: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var nearby: NearbyGame
+    @State private var code = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                switch nearby.state {
+                case .idle, .failed:
+                    if nearby.state == .failed {
+                        Text("Couldn’t connect. Check local network permission and use the same Wi-Fi network.")
+                    }
+                    Text("The current game can exchange messages with your paired device.")
+                    Button("Host nearby game") { nearby.host() }
+                    TextField("Host’s pairing code", text: $code)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    Button("Join nearby game") {
+                        nearby.join(code: code)
+                        code = ""
+                    }
+                    .disabled(code.isEmpty)
+                case .hosting(let pairing):
+                    Text("Share this one-time code with your friend. Use the same Wi-Fi network.")
+                    Text(pairing).font(.system(.body, design: .monospaced)).textSelection(.enabled)
+                    Button("Copy pairing code") {
+                        UIPasteboard.general.setItems([[UTType.plainText.identifier: pairing]], options: [
+                            .localOnly: true,
+                            .expirationDate: Date().addingTimeInterval(120)
+                        ])
+                    }
+                    Button("Cancel hosting", role: .cancel) { nearby.stop() }
+                case .joining:
+                    ProgressView("Connecting to host…")
+                    Button("Cancel joining", role: .cancel) { nearby.stop() }
+                case .connected:
+                    Text("Connected. Return to the game to play.")
+                    Button("Disconnect", role: .destructive) { nearby.stop() }
+                }
+            }
+            .navigationTitle("Nearby Play")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
 }

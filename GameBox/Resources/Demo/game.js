@@ -33,5 +33,5 @@
     }
   });
   requestAnimationFrame(frame);
-  console.log("GameBox local demo started");
+  console.log("Orbit Tap demo started");
 })();

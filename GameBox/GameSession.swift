@@ -3,6 +3,8 @@ import SwiftUI
 import UIKit
 import WebKit
 import Network
+import CryptoKit
+import Security
 
 @MainActor
 final class GameSession: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
@@ -12,6 +14,10 @@ final class GameSession: NSObject, ObservableObject, WKNavigationDelegate, WKUID
     @Published private(set) var logs: [String] = []
     @Published private(set) var blockedNavigations = 0
     @Published private(set) var ready = false
+
+    let nearby = NearbyGame()
+    private var lastNearbySend = -Double.infinity
+    private var deliveringNearbyMessage = false
 
     let policy: GameSecurityPolicy
     let project: GameProject
@@ -29,6 +35,12 @@ final class GameSession: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         self.root = root
         self.policy = GameSecurityPolicy(gameID: project.id)
         super.init()
+        nearby.onConnectionChanged = { [weak self] role in
+            self?.deliverNearbyEvent("pglnearbyconnection", detail: role.map { $0 as Any } ?? NSNull())
+        }
+        nearby.onMessage = { [weak self] message in
+            self?.deliverNearbyEvent("pglnearbymessage", detail: message)
+        }
     }
 
     func start() async {
@@ -89,6 +101,10 @@ final class GameSession: NSObject, ObservableObject, WKNavigationDelegate, WKUID
                                            injectionTime: .atDocumentStart,
                                            forMainFrameOnly: false,
                                            in: .page))
+        content.add(NearbyMessageHandler(session: self), name: "gameboxNearby")
+        content.addUserScript(WKUserScript(source: Self.nearbyScript,
+                                           injectionTime: .atDocumentStart,
+                                           forMainFrameOnly: true))
         configuration.userContentController = content
         guard let preflight = try? policy.url(for: ["__gamebox_startup_\(UUID().uuidString).html"]) else {
             failClosed("Could not create the trusted startup URL."); return
@@ -117,12 +133,14 @@ final class GameSession: NSObject, ObservableObject, WKNavigationDelegate, WKUID
 
     func reload() {
         guard !closed, failure == nil, preflightPassed, ready, let webView else { return }
+        nearby.stop()
         ready = false
         webView.reload()
     }
 
     func stop() {
         closed = true
+        nearby.stop()
         ready = false
         handler?.revoke()
         webView?.stopLoading()
@@ -147,6 +165,40 @@ final class GameSession: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         blockedNavigations += 1
         appendLog("Blocked external, subframe, download or new-window navigation.")
     }
+
+    fileprivate func sendNearby(_ message: WKScriptMessage) {
+        guard ready, preflightPassed, !closed, message.webView === webView,
+              message.frameInfo.isMainFrame,
+              policy.permitsNavigation(message.frameInfo.request.url, mainFrame: true),
+              let payload = message.body as? String else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now - lastNearbySend >= 1.0 / 90 else { return }
+        lastNearbySend = now
+        _ = nearby.send(payload)
+    }
+
+    private func deliverNearbyEvent(_ event: String, detail: Any) {
+        guard ready, !closed, let webView else { return }
+        let gameplay = event == "pglnearbymessage"
+        guard !gameplay || !deliveringNearbyMessage else { return }
+        if gameplay { deliveringNearbyMessage = true }
+        webView.callAsyncJavaScript(
+            "window.dispatchEvent(new CustomEvent(event, {detail}));",
+            arguments: ["event": event, "detail": detail], in: nil, in: .page
+        ) { [weak self] _ in
+            if gameplay { self?.deliveringNearbyMessage = false }
+        }
+    }
+
+    private static let nearbyScript = """
+    Object.defineProperty(window, 'pocketGameLabNearby', {value: Object.freeze({
+      version: 1,
+      send(payload) {
+        if (typeof payload !== 'string' || payload.length > 4096) return;
+        window.webkit.messageHandlers.gameboxNearby.postMessage(payload);
+      }
+    })});
+    """
 
     // MARK: Navigation boundary
 
@@ -178,6 +230,10 @@ final class GameSession: NSObject, ObservableObject, WKNavigationDelegate, WKUID
             return
         }
         decisionHandler(.allow)
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        nearby.stop()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -335,5 +391,252 @@ private final class LockedWebView: WKWebView {
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         let allowed = ["copy:", "select:", "selectAll:", "cut:", "paste:"]
         return allowed.contains(NSStringFromSelector(action)) && super.canPerformAction(action, withSender: sender)
+    }
+}
+
+@MainActor
+private final class NearbyMessageHandler: NSObject, WKScriptMessageHandler {
+    private weak var session: GameSession?
+
+    init(session: GameSession) { self.session = session }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        session?.sendNearby(message)
+    }
+}
+
+/// Pairing and transport are controlled by the native player. The page only
+/// supplies bounded UTF-8 messages after a peer authenticates.
+@MainActor
+final class NearbyGame: ObservableObject {
+    static let serviceType = "_pgl-play._tcp"
+    nonisolated static let maximumBytes = 4096
+
+    enum State: Equatable {
+        case idle, hosting(String), joining, connected, failed
+    }
+
+    @Published private(set) var state: State = .idle
+    var onMessage: ((String) -> Void)?
+    var onConnectionChanged: ((String?) -> Void)?
+
+    private var listener: NWListener?
+    private var browser: NWBrowser?
+    private var connection: NWConnection?
+    private var generation = UUID()
+    private var sending = false
+
+    func host() {
+        stop()
+        let pairing = UUID().uuidString.lowercased()
+        guard let parameters = Self.parameters(code: pairing),
+              let listener = try? NWListener(using: parameters) else {
+            state = .failed
+            return
+        }
+        self.listener = listener
+        let generation = generation
+        listener.service = NWListener.Service(name: Self.serviceName(pairing), type: Self.serviceType)
+        listener.newConnectionHandler = { [weak self] candidate in
+            MainActor.assumeIsolated {
+                guard let self, self.generation == generation, self.connection == nil else {
+                    candidate.cancel()
+                    return
+                }
+                self.connect(candidate, role: "host")
+            }
+        }
+        listener.stateUpdateHandler = { [weak self] state in
+            MainActor.assumeIsolated {
+                guard let self, self.generation == generation else { return }
+                if case .failed = state { self.stop(failed: true) }
+            }
+        }
+        state = .hosting(pairing)
+        listener.start(queue: .main)
+        scheduleTimeout(generation: generation, seconds: 120)
+    }
+
+    func join(code: String) {
+        stop()
+        guard let uuid = UUID(uuidString: code.trimmingCharacters(in: .whitespacesAndNewlines)),
+              let parameters = Self.parameters(code: uuid.uuidString.lowercased()) else {
+            state = .failed
+            return
+        }
+        let name = Self.serviceName(uuid.uuidString.lowercased())
+        let discovery = NWParameters()
+        discovery.requiredInterfaceType = .wifi
+        let browser = NWBrowser(for: .bonjour(type: Self.serviceType, domain: "local."), using: discovery)
+        self.browser = browser
+        let generation = generation
+        browser.browseResultsChangedHandler = { [weak self] results, _ in
+            MainActor.assumeIsolated {
+                guard let self, self.generation == generation, self.connection == nil,
+                      let result = results.first(where: { result in
+                          guard case let .service(service, _, _, _) = result.endpoint else { return false }
+                          return service == name
+                      }) else { return }
+                self.connect(NWConnection(to: result.endpoint, using: parameters), role: "join")
+            }
+        }
+        browser.stateUpdateHandler = { [weak self] state in
+            MainActor.assumeIsolated {
+                guard let self, self.generation == generation else { return }
+                if case .failed = state { self.stop(failed: true) }
+            }
+        }
+        state = .joining
+        browser.start(queue: .main)
+        scheduleTimeout(generation: generation, seconds: 30)
+    }
+
+    func stop(failed: Bool = false) {
+        let wasConnected = state == .connected
+        generation = UUID()
+        browser?.cancel()
+        browser = nil
+        listener?.cancel()
+        listener = nil
+        connection?.cancel()
+        connection = nil
+        sending = false
+        state = failed ? .failed : .idle
+        if wasConnected { onConnectionChanged?(nil) }
+    }
+
+    func send(_ message: String) -> Bool {
+        guard state == .connected, !sending, let connection,
+              message.utf8.count <= Self.maximumBytes else { return false }
+        sending = true
+        let generation = generation
+        connection.send(content: Self.frame(message), completion: .contentProcessed { [weak self] error in
+            MainActor.assumeIsolated {
+                guard let self, self.generation == generation else { return }
+                self.sending = false
+                if error != nil { self.stop(failed: true) }
+            }
+        })
+        return true
+    }
+
+    private func connect(_ candidate: NWConnection, role: String) {
+        connection = candidate
+        let generation = generation
+        candidate.stateUpdateHandler = { [weak self, weak candidate] state in
+            MainActor.assumeIsolated {
+                guard let self, self.generation == generation else { return }
+                switch state {
+                case .ready:
+                    guard let metadata = candidate?.metadata(definition: NWProtocolTLS.definition)
+                            as? NWProtocolTLS.Metadata,
+                          sec_protocol_metadata_get_negotiated_tls_ciphersuite(metadata.securityProtocolMetadata)
+                            .rawValue == TLS_PSK_WITH_AES_128_GCM_SHA256 else {
+                        self.stop(failed: true)
+                        return
+                    }
+                    self.listener?.cancel()
+                    self.listener = nil
+                    self.browser?.cancel()
+                    self.browser = nil
+                    self.state = .connected
+                    self.onConnectionChanged?(role)
+                    self.receive()
+                case .failed, .cancelled:
+                    self.stop(failed: true)
+                default:
+                    break
+                }
+            }
+        }
+        candidate.start(queue: .main)
+        scheduleTimeout(generation: generation, seconds: 15)
+    }
+
+    private func receive() {
+        let generation = generation
+        guard let connection else { return }
+        Self.read(from: connection) { [weak self] message in
+            MainActor.assumeIsolated {
+                guard let self, self.generation == generation, self.state == .connected else { return }
+                guard let message else {
+                    self.stop(failed: true)
+                    return
+                }
+                self.onMessage?(message)
+                // Bound delivery into the web process even when the peer floods us.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0 / 60) { [weak self] in
+                    guard let self, self.generation == generation else { return }
+                    self.receive()
+                }
+            }
+        }
+    }
+
+    nonisolated static func frame(_ message: String) -> Data {
+        let payload = Data(message.utf8)
+        var length = UInt16(payload.count).bigEndian
+        var frame = withUnsafeBytes(of: &length) { Data($0) }
+        frame.append(payload)
+        return frame
+    }
+
+    nonisolated static func read(from connection: NWConnection,
+                                 completion: @escaping @Sendable (String?) -> Void) {
+        connection.receive(minimumIncompleteLength: 2, maximumLength: 2) { header, _, _, error in
+            guard error == nil, let header, header.count == 2 else {
+                completion(nil)
+                return
+            }
+            let length = header.reduce(0) { ($0 << 8) | Int($1) }
+            guard length <= maximumBytes else {
+                completion(nil)
+                return
+            }
+            guard length != 0 else {
+                completion("")
+                return
+            }
+            connection.receive(minimumIncompleteLength: length, maximumLength: length) { data, _, _, error in
+                guard error == nil, let data, data.count == length else {
+                    completion(nil)
+                    return
+                }
+                completion(String(data: data, encoding: .utf8))
+            }
+        }
+    }
+
+    private func scheduleTimeout(generation: UUID, seconds: Double) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            guard let self, self.generation == generation, self.state != .connected else { return }
+            self.stop(failed: true)
+        }
+    }
+
+    private static func serviceName(_ code: String) -> String {
+        // Publish a derived lookup name. The pairing secret stays off Bonjour.
+        SHA256.hash(data: Data(code.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func parameters(code: String) -> NWParameters? {
+        guard let cipher = tls_ciphersuite_t(rawValue: TLS_PSK_WITH_AES_128_GCM_SHA256) else { return nil }
+        let tls = NWProtocolTLS.Options()
+        let options = tls.securityProtocolOptions
+        sec_protocol_options_set_min_tls_protocol_version(options, .TLSv12)
+        sec_protocol_options_set_max_tls_protocol_version(options, .TLSv12)
+        sec_protocol_options_append_tls_ciphersuite(options, cipher)
+        let key = SHA256.hash(data: Data(("Pocket Game Lab nearby v1:" + code).utf8))
+        let identity = Data("pgl-nearby-v1".utf8)
+        let keyData = Data(key).withUnsafeBytes { DispatchData(bytes: $0) }
+        let identityData = identity.withUnsafeBytes { DispatchData(bytes: $0) }
+        // TLS PSK authenticates possession of the code on both devices.
+        sec_protocol_options_add_pre_shared_key(options, keyData as __DispatchData, identityData as __DispatchData)
+        sec_protocol_options_set_peer_authentication_required(options, false)
+        sec_protocol_options_set_tls_resumption_enabled(options, false)
+        sec_protocol_options_set_tls_tickets_enabled(options, false)
+        let parameters = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
+        parameters.requiredInterfaceType = .wifi
+        return parameters
     }
 }

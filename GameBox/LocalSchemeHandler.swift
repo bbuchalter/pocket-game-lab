@@ -33,7 +33,7 @@ final class LocalSchemeHandler: NSObject, WKURLSchemeHandler {
             if !gameResourcesActive {
                 guard url == preflightURL else { throw GameBoxError.denied("Game resources locked until startup completes.") }
                 ext = "html"
-                body = Data("<!doctype html><title>GameBox startup</title><script>window.__gameBoxPreflightRan=true;</script><p>Checking local runtime…</p>".utf8)
+                body = Data("<!doctype html><title>Pocket Game Lab startup</title><script>window.__gameBoxPreflightRan=true;</script><p>Checking local runtime…</p>".utf8)
             } else {
                 guard url != preflightURL else { throw GameBoxError.denied("Startup resource is closed.") }
                 let file = try policy.resolve(url, in: root)
